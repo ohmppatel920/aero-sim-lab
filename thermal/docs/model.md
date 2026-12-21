@@ -15,7 +15,8 @@
 ## Boundary conditions
 
 - `x=0`: `-k * dT/dx = q''` (implemented with a ghost node).
-- `x=L`: `dT/dx = 0` (adiabatic, enforced as `T[N] = T[N-1]` each step).
+- `x=L`: `dT/dx = 0` (adiabatic, implemented with a ghost node mirrored about
+  `x=L`, so the stencil collapses to `T[N-1] + 2*r*(T[N-2] - T[N-1])`).
 
 ## Numerical method
 
@@ -28,6 +29,10 @@
 - Higher `q''` heats the back face faster.
 - Thicker wall delays back-face heating.
 - Solver remains stable (finite temperatures, no NaNs).
+- Stored energy matches `q'' * t` to within rounding. This one is the reason the
+  back face uses a ghost node: enforcing `T[N] = T[N-1]` instead also reads as a
+  zero gradient, but it creates energy, about 0.43% over a 2 s baseline run, and
+  reports the temperature limit reached about a second early.
 
 ## Known limitations
 

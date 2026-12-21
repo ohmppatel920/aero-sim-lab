@@ -39,3 +39,31 @@ def test_solver_runs_stable_without_nan() -> None:
     assert np.all(np.isfinite(result.temperature_k))
     assert result.max_back_face_temp_k > result.back_face_temp_k[0]
     assert result.dt_s > 0.0
+
+
+def test_back_face_conserves_energy() -> None:
+    """The slab must end up holding exactly the heat the flux boundary supplied.
+
+    This is the check that distinguishes a real adiabatic boundary from one faked
+    by copying the neighbouring node: a copy looks like a zero gradient but
+    quietly creates energy, which shows up here as a surplus of about 0.4%.
+    """
+    result = run_simulation(_baseline_input())
+    si = _baseline_input()
+
+    # Trapezoid cell widths: the two boundary nodes own half a cell each.
+    widths = np.full(result.x_m.size, result.dx_m)
+    widths[0] = widths[-1] = result.dx_m / 2.0
+
+    final = result.temperature_k[-1]
+    stored = float(
+        np.sum(
+            si.density_kg_m3
+            * si.specific_heat_j_kgk
+            * widths
+            * (final - si.initial_temp_k)
+        )
+    )
+    supplied = si.heat_flux_w_m2 * float(result.time_s[-1])
+
+    assert abs(stored - supplied) / supplied < 1e-3

@@ -1,7 +1,8 @@
-numpy
-scipy
-matplotlib
-streamlit
-pandas
-plotly
-pytest
+# scipy and matplotlib were listed here but nothing imports them; dropping them
+# cuts the install on a cold deploy. Ceilings are on the major version so a
+# breaking release cannot silently take the apps down.
+numpy>=2.2,<3
+pandas>=2.3,<3
+plotly>=7.2,<8
+streamlit>=1.65,<2
+pytest>=9.2,<10

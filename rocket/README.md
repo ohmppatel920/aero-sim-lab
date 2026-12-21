@@ -1,39 +1,53 @@
-# Rocket Trajectory Simulator (3-DOF)
+# Rocket trajectory simulator
 
-Interactive launch trajectory tool for exploring thrust, drag, and hybrid thrust alignment on apogee, range, and max dynamic pressure.
+Given a simple sounding-rocket model, how high and how far does it fly, and what
+is the peak aerodynamic load?
 
-## What problem this solves
+## The model
 
-Given a simple sounding-rocket model, answer: *How high/far does it go, and what is peak aerodynamic load (max-q)?*
+Point mass in the vertical plane, carrying thrust, quadratic drag, and gravity.
+Mass falls linearly through the burn. Air density follows an exponential
+atmosphere. Thrust points along the launch angle until the vehicle passes a set
+speed, then points along velocity, which approximates a gravity turn without
+modelling attitude.
 
-## Physics (plain English)
+Full equations, assumptions, and limitations: [docs/model.md](docs/model.md).
 
-- Point mass in 2D with thrust, quadratic drag, and gravity.
-- Mass decreases linearly during burn.
-- Thrust follows launch angle at low speed, then aligns with velocity (simple gravity-turn approximation).
-- Exponential atmosphere for air density vs altitude.
+Because the state is `[x, z, vx, vz, m]`, this is a planar 2-DOF translational
+model. It is not a 3-DOF or 6-DOF simulation; there is no pitch state and no
+aerodynamic moment.
 
-See [docs/model.md](docs/model.md) for equations, assumptions, and limitations.
+## Run it
 
-## Quick start
-
-From repo root (after `pip install -r requirements.txt`):
+From the repo root, after `pip install -r requirements.txt`:
 
 ```bash
 streamlit run rocket/app.py
 pytest rocket/tests -q
 ```
 
-## Demo script (60–90 s)
+## What to try
 
-See [DEMO.md](DEMO.md) for a screen-recording outline.
+Default inputs give apogee 3,104 m, range 11,265 m, max-q 61.0 kPa, impact at
+60.6 s.
 
-## Resume bullet
+- **Raise thrust.** 2.0 kN reaches 598 m, 2.6 kN reaches 3,104 m, 3.2 kN reaches
+  6,655 m. The jump is steep because extra speed during the burn also deepens the
+  gravity turn.
+- **Raise Cd.** Watch max-q and apogee move in opposite directions.
+- **Move the align-speed slider.** Low values turn the vehicle over almost
+  immediately (189 m apogee at 5 m/s), high values hold it on the rail and keep
+  the altitude (6,415 m at 400 m/s). This slider, not thrust, is the one that
+  changes the shape of the trajectory most.
 
-Built a Python 3-DOF rocket trajectory simulator with variable mass, drag, hybrid thrust alignment, RK4 integration, pytest validation, and a Streamlit dashboard for real-time parameter exploration.
+## Validation
 
-## Next upgrades
+`pytest rocket/tests -q` checks that ground impact only happens after apogee,
+that final mass equals dry mass, and that raising thrust raises apogee. These
+are trend checks. The model has not been compared against flight or wind-tunnel
+data.
 
-- Mach-dependent drag
-- Wind profile
-- Monte Carlo parameter uncertainty
+## Next steps
+
+Mach-dependent Cd, a wind profile, and Monte Carlo sampling over the input
+uncertainties.

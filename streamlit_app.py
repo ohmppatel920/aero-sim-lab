@@ -1,61 +1,60 @@
+"""Landing page for the multipage Streamlit app.
+
+The two tools also run standalone (`streamlit run rocket/app.py`). This page
+exists so both can share one process, which is what a hosted deployment needs.
+"""
+
 from __future__ import annotations
 
 import streamlit as st
 
-st.set_page_config(
-    page_title="Aero Sim Lab",
-    page_icon="🚀",
-    layout="wide",
-)
+st.set_page_config(page_title="Aero Sim Lab", layout="wide")
 
-st.title("🚀 Aero Sim Lab")
+st.title("Aero Sim Lab")
 st.caption(
-    "Interactive engineering-simulation demos — launch trajectory dynamics "
-    "and transient wall heating."
+    "Two engineering simulators: launch trajectory dynamics and transient "
+    "wall heating."
 )
 
 st.markdown(
     """
-Two small simulation tools with **documented governing equations**, **tested
-numerical cores**, and interactive UIs for fast parameter exploration. Built to
-show end-to-end engineering: physics model → numerical method → validation → UI.
-
-Use the sidebar (**Rocket Trajectory** and **Thermal Slab**) to open each demo.
+Each tool has its governing equations written down, a numerical core under test,
+and a UI for sweeping parameters. Pick one from the sidebar.
 """
 )
 
 left, right = st.columns(2)
 
 with left:
-    st.subheader("3-DOF Rocket Trajectory")
+    st.subheader("Rocket trajectory")
     st.markdown(
         """
-Variable-mass point-mass flight with drag, max-q, and hybrid thrust alignment
-(rail at low speed, velocity-aligned above a threshold).
+Point mass in the vertical plane with thrust, quadratic drag, and linear
+propellant burn. Thrust follows the launch angle on the rail, then velocity.
 
-- **Numerics:** RK4 integration
-- **Validation:** pytest trend checks
-- **Outputs:** apogee, range, max-q, impact time
+- **Numerics:** fixed-step RK4
+- **Reports:** apogee, range, max-q, impact time
+- **Watch:** launch angle dominates the answer, so move it a degree at a time
 """
     )
-    st.page_link("pages/1_Rocket_Trajectory.py", label="Open Rocket Trajectory →")
+    st.page_link("pages/1_Rocket_Trajectory.py", label="Open rocket trajectory")
 
 with right:
-    st.subheader("1D Thermal Transient")
+    st.subheader("1D thermal transient")
     st.markdown(
         """
-Transient conduction through a wall with fixed surface heat flux and an
-adiabatic back face. Reports the time to exceed a back-face temperature limit.
+Conduction through a wall taking a fixed surface heat flux, with an adiabatic
+back face. Reports when the back face crosses a temperature limit.
 
-- **Numerics:** FTCS solver, stability-limited timestep
-- **Validation:** pytest checks
-- **Outputs:** T(x) profiles, back-face temperature, time-to-limit
+- **Numerics:** explicit FTCS under the stability limit
+- **Reports:** T(x) profiles, back-face temperature, time to limit
+- **Watch:** the stable timestep shrinks with the square of the node spacing
 """
     )
-    st.page_link("pages/2_Thermal_Slab.py", label="Open Thermal Slab →")
+    st.page_link("pages/2_Thermal_Slab.py", label="Open thermal slab")
 
 st.divider()
 st.markdown(
-    "Source code: [github.com/ohmppatel920/aero-sim-lab]"
+    "Source: [github.com/ohmppatel920/aero-sim-lab]"
     "(https://github.com/ohmppatel920/aero-sim-lab)"
 )

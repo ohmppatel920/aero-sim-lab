@@ -15,7 +15,7 @@ from thermal.solver import run_simulation
 
 def main() -> None:
     st.set_page_config(page_title="Thermal Slab Transient", layout="wide")
-    st.title("1D Thermal Transient — Heated Wall")
+    st.title("1D Thermal Transient: Heated Wall")
     st.caption("Heat conduction through a slab with fixed flux at the hot face and adiabatic back face.")
 
     with st.sidebar:

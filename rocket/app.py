@@ -15,8 +15,11 @@ from trajectory.simulator import run_simulation
 
 def main() -> None:
     st.set_page_config(page_title="Rocket Trajectory Simulator", layout="wide")
-    st.title("3-DOF Rocket Trajectory Simulator")
-    st.caption("Point-mass ascent/coast model with drag, gravity, and propellant depletion.")
+    st.title("Rocket Trajectory Simulator")
+    st.caption(
+        "Point mass in the vertical plane, with thrust, quadratic drag, gravity, "
+        "and linear propellant burn. Two translational degrees of freedom."
+    )
 
     with st.sidebar:
         st.header("Inputs")
@@ -38,7 +41,11 @@ def main() -> None:
             value=20,
             help="Below this speed, thrust follows launch angle; above, thrust follows velocity.",
         )
-        st.markdown("**Try this:** set align speed very high (rail) vs very low (velocity-aligned).")
+        st.markdown(
+            "**Try this:** move the launch angle one degree at a time. It moves the "
+            "answer more than thrust does, because thrust follows velocity once the "
+            "vehicle is off the rail."
+        )
 
     sim_input = SimulationInputs(
         initial_mass_kg=initial_mass_kg,

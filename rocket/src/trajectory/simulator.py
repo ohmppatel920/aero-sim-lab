@@ -38,9 +38,9 @@ def _dynamics(state: np.ndarray, t_s: float, sim_input: SimulationInputs) -> np.
     lz = math.sin(launch_rad)
 
     if speed_mps >= sim_input.thrust_align_speed_mps:
-        tx, tz = ux, uz #velocity-aligned thrust
+        tx, tz = ux, uz  # velocity-aligned thrust
     else:
-        tx, tz = lx, lz #launch-angle-aligned thrust
+        tx, tz = lx, lz  # launch-angle-aligned (on the rail)
 
     thrust_x_n = thrust_n * tx
     thrust_z_n = thrust_n * tz

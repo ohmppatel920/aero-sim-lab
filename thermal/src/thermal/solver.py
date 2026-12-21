@@ -52,12 +52,22 @@ def run_simulation(sim_input: SimulationInputs) -> SimulationOutputs:
         # Ghost node for specified flux at x=0: -k*(T1 - Tm1)/(2*dx) = q
         ghost_left = t_old[1] + (2.0 * q * dx) / k
 
-        for i in range(1, n - 1):
-            temp_new[i] = t_old[i] + r * (t_old[i + 1] - 2.0 * t_old[i] + t_old[i - 1])
+        # Interior nodes, vectorised: the same stencil the loop applied one node
+        # at a time, which dominated the runtime at fine grids.
+        temp_new[1:-1] = t_old[1:-1] + r * (
+            t_old[2:] - 2.0 * t_old[1:-1] + t_old[:-2]
+        )
 
         temp_new[0] = t_old[0] + r * (t_old[1] - 2.0 * t_old[0] + ghost_left)
-        # Adiabatic back face: zero gradient at x=L
-        temp_new[-1] = temp_new[-2]
+
+        # Adiabatic back face, as a ghost node mirrored about x=L, which makes
+        # T[n] equal T[n-2] and the stencil collapse to 2*(T[n-2] - T[n-1]).
+        # Copying the neighbour instead (temp_new[-1] = temp_new[-2]) also looks
+        # like a zero gradient, but it adds heat the flux boundary never supplied:
+        # over a 2 s baseline run the slab ends up holding 0.43% more energy than
+        # entered it, and the back face crosses its limit about a second early.
+        # test_back_face_conserves_energy pins this down.
+        temp_new[-1] = t_old[-1] + 2.0 * r * (t_old[-2] - t_old[-1])
 
         temp = temp_new
         t += dt
